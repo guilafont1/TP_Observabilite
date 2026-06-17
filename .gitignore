@@ -1,4 +1,5 @@
 .venv/
+.venv/.bootstrap-done
 __pycache__/
 *.pyc
 .env

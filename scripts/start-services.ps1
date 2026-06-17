@@ -8,8 +8,14 @@ if (-not (Test-Path ".venv")) {
 }
 
 & .\.venv\Scripts\Activate.ps1
-pip install -q -r requirements.txt
-opentelemetry-bootstrap -a install | Out-Null
+$env:PIP_DISABLE_PIP_VERSION_CHECK = "1"
+
+if (-not (Test-Path ".venv\.bootstrap-done")) {
+    Write-Host "Installation des dependances (premiere fois)..."
+    pip install -q -r requirements.txt
+    opentelemetry-bootstrap -a install 2>$null
+    New-Item -Path ".venv\.bootstrap-done" -ItemType File -Force | Out-Null
+}
 
 $otelEnv = @(
     "set OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318",
@@ -37,5 +43,5 @@ Start-OtelService -Name "backend" -AppPath "services\backend\app.py" -Port 5002
 Start-Sleep -Seconds 2
 Start-OtelService -Name "frontend" -AppPath "services\frontend\app.py" -Port 5001
 Write-Host ""
-Write-Host "Trafic : .\scripts\generate-traffic.ps1"
+Write-Host "3 fenetres cmd ouvertes. Puis : .\scripts\generate-traffic.ps1"
 Write-Host "Jaeger : http://localhost:16686"
