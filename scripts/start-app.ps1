@@ -15,6 +15,7 @@ $env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318"
 $env:OTEL_SERVICE_NAME = "flask-hello-otel"
 $env:OTEL_TRACES_EXPORTER = "otlp"
 $env:OTEL_METRICS_EXPORTER = "otlp"
+$env:OTEL_LOGS_EXPORTER = "otlp"
 $env:OTEL_EXPORTER_OTLP_PROTOCOL = "http/protobuf"
 
 Write-Host "Démarrage sur http://localhost:5000 (OTLP -> $env:OTEL_EXPORTER_OTLP_ENDPOINT)"

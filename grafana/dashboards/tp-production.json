@@ -1,0 +1,72 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "title": "Vue production - Latence P95 par service",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-tp-tp" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_duration_milliseconds_bucket{exported_job=~\"frontend|backend|database\"}[5m])) by (le, exported_job))",
+          "legendFormat": "{{exported_job}}"
+        }
+      ]
+    },
+    {
+      "title": "Debit global",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-tp-tp" },
+      "targets": [
+        { "expr": "sum(rate(http_server_duration_milliseconds_count{exported_job=~\"frontend|backend|database\"}[1m]))", "legendFormat": "req/s" }
+      ]
+    },
+    {
+      "title": "SLI disponibilite",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-tp-tp" },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "unit": "percent",
+          "thresholds": {
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 99.9 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "100 * sum(rate(http_server_duration_milliseconds_count{http_status_code=~\"2..\"}[5m])) / clamp_min(sum(rate(http_server_duration_milliseconds_count[5m])), 0.001)"
+        }
+      ]
+    },
+    {
+      "title": "Erreurs 5xx",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-tp-tp" },
+      "targets": [
+        { "expr": "sum(increase(http_server_duration_milliseconds_count{http_status_code=~\"5..\"}[15m])) or vector(0)" }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["tp", "production"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "TP - Supervision Production",
+  "uid": "tp-production",
+  "version": 2
+}
